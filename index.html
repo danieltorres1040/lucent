@@ -44,6 +44,10 @@ img{-webkit-user-drag:none;pointer-events:none}
 #wdots{position:absolute;left:584px;top:435px;width:8px;height:90px;display:flex;flex-direction:column;gap:15px;align-items:center;pointer-events:none}
 #wdots b{width:10px;height:10px;border-radius:5px;background:rgba(192,210,255,.4);transition:height .25s,width .25s,background .25s}
 #wdots b.on{width:8px;height:40px;border-radius:4px;background:#d9d9d9}
+.pg{position:absolute;pointer-events:none}
+.pg .tr{position:absolute;background:rgba(255,255,255,.25);border-radius:3px}
+.pg .dt{position:absolute;border-radius:50%;background:#fff;transition:left .25s linear}
+.pg .tm{position:absolute;font-size:12.94px;line-height:22px;color:#fff;font-weight:400}
 #fade{position:absolute;left:0;top:751px;width:1366px;height:165px;overflow:hidden;transition:opacity .28s;pointer-events:none}
 </style>
 
@@ -60,6 +64,7 @@ img{-webkit-user-drag:none;pointer-events:none}
       <i class="snap" style="top:0"></i><i class="snap" style="top:361px"></i><i class="snap" style="top:722px"></i>
       <img class="abs" id="hw" src="assets/home-widgets.webp" style="left:66px;top:0" width="541" height="866" alt="">
       <img class="abs" src="assets/widget-phone.webp" style="left:66px;top:866px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))" width="481" height="311" alt="">
+      <div class="pg" id="pgH" style="left:0;top:0"><i class="tr" style="left:109px;top:698px;width:417px;height:4px"></i><i class="dt" style="left:97px;top:688px;width:20px;height:20px"></i><span class="tm" style="left:97px;top:715px">0:00</span></div>
       <button class="hit" data-go="maps" style="left:404px;top:230px;width:108px;height:110px" aria-label="Maps app"></button>
       <button class="hit" data-go="music" style="left:480px;top:516px;width:56px;height:56px" aria-label="Expand Spotify"></button>
       <button class="hit" data-act="play" style="left:164px;top:740px;width:60px;height:60px" aria-label="Play or pause"></button>
@@ -96,6 +101,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 <!-- MUSIC -->
 <section class="scr" id="music">
   <img class="abs" id="mu" src="assets/music.webp" width="1366" height="1024" alt="">
+  <div class="pg" id="pgM" style="left:0;top:0"><i class="tr" style="left:111px;top:692px;width:385.4px;height:3.7px"></i><i class="dt" style="left:100px;top:682.8px;width:18.5px;height:18.5px"></i><span class="tm" style="left:100px;top:705.9px">0:00</span></div>
   <button class="hit" data-act="back" style="left:76px;top:212px;width:52px;height:52px" aria-label="Back"></button>
   <button class="hit" data-act="play" style="left:256px;top:740px;width:80px;height:80px" aria-label="Play or pause"></button>
 </section>
@@ -398,6 +404,13 @@ function tick(now){
 }
 function setPlay(p){playing=p;$('#hw').src=p?'assets/home-widgets-pause.webp':'assets/home-widgets.webp';$('#mu').src=p?'assets/music-pause.webp':'assets/music.webp'}
 
+
+/* song progress */
+const SONG=216;let el=0;
+const PG=[[$('#pgH'),97,506],[$('#pgM'),100,486.7]];
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const drawPg=()=>{for(const[g,a,b]of PG){g.querySelector('.dt').style.left=(a+(b-a)*el/SONG)+'px';g.querySelector('.tm').textContent=fmt(el)}};
+setInterval(()=>{if(playing){el=(el+.25)%SONG;drawPg()}},250);
 const flashT={};
 function ac(id,d){
   const t=Math.max(60,Math.min(85,temps[id]+d));setTemp(id,t);
@@ -445,7 +458,7 @@ stage.addEventListener('click',()=>{const el=document.documentElement;const f=el
 
 /* idle reset for the next visitor */
 let idle,idle2;
-const reset=()=>{navOn=false;setPlay(false);dialed='';$('#dial').textContent='';phone='calls';showPhone();setTemp('acL',67);setTemp('acR',67);prev='home';wsc.scrollTop=0;go('home')};
+const reset=()=>{navOn=false;setPlay(false);el=0;drawPg();dialed='';$('#dial').textContent='';phone='calls';showPhone();setTemp('acL',67);setTemp('acR',67);prev='home';wsc.scrollTop=0;go('home')};
 const poke=()=>{clearTimeout(idle);clearTimeout(idle2);if(clusterOn)return;idle=setTimeout(()=>{reset();idle2=setTimeout(()=>setCluster(true),4000)},45000)};
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,poke));poke();
 
