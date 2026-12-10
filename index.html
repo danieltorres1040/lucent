@@ -488,7 +488,7 @@ stage.addEventListener('click',()=>{const el=document.documentElement;const f=el
 /* idle reset for the next visitor */
 let idle,idle2;
 const reset=()=>{navOn=false;setPlay(false);el=0;drawPg();dialed='';$('#dial').textContent='';phone='calls';showPhone();setTemp('acL',67);setTemp('acR',67);prev='home';wsc.scrollTop=0;go('home')};
-const poke=()=>{clearTimeout(idle);clearTimeout(idle2);if(clusterOn)return;idle=setTimeout(()=>{reset();idle2=setTimeout(()=>setCluster(true),4000)},45000)};
+const poke=()=>{clearTimeout(idle);clearTimeout(idle2);if(clusterOn)return;idle=setTimeout(()=>{reset();idle2=setTimeout(()=>setCluster(true),4000)},16000)};
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,poke));poke();
 
 const wsc=$('#wsc'),dots=$$('#wdots b');
