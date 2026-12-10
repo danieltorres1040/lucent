@@ -391,9 +391,9 @@ function tick(now){
   if(!clusterOn){raf=0;return}
   if(!segsS){segsS=prep('segS','glS',CS,true);segsR=prep('segR','glR',CR,false)}
   const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(now>nextT){tgt=28+Math.random()*46;nextT=now+3500+Math.random()*3000}
+  if(now>nextT){tgt=25+Math.random()*35;nextT=now+3500+Math.random()*3000}
   const acc=Math.max(-6*dt,Math.min(4*dt,tgt-spd));spd+=acc;
-  const rt=700+spd*38+(acc>0?acc/dt*260:0);rpm+=(rt-rpm)*Math.min(1,dt*3);
+  const rt=700+spd*38+(acc>0?acc/dt*260:0);rpm+=(Math.min(3000,rt)-rpm)*Math.min(1,dt*3);rpm=Math.min(3000,rpm);spd=Math.min(60,spd);
   const A=108+spd*1.8, L=72-rpm*.036;
   hS.setAttribute('transform',`rotate(${(A-216).toFixed(2)} ${CS})`);
   hR.setAttribute('transform',`rotate(${(L+36.3).toFixed(2)} ${CR})`);
