@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Lucent car UI prototype</title>
+<meta name="claude:search" content="A tappable prototype of a car infotainment touchscreen, sized for a 12.9-inch iPad Pro. Visitors tap through a dark teal home screen with a slowly moving 3D map, a Spotify music player, a phone app with contacts, keypad and recents, map navigation to a campus destination, climate controls, and a driver instrument cluster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500&display=swap">
+<style>
+/* VOICE: the team's own Lucent car UI, untouched — this page only makes it move.
+   IDEA: a car head unit mounted at a show booth.
+   PICTURE: the 1366x1024 screen itself, scaled to fill the iPad.
+   COLOUR/TYPE: from the Figma file — deep teal, Alexandria.
+   LAYOUT: one fixed stage, layers positioned in Figma's coordinates. */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+#fit{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:relative;width:1366px;height:1024px;overflow:hidden;background:#01120f;transform-origin:center;font-family:Alexandria,system-ui,sans-serif;color:#fff}
+.abs{position:absolute;display:block}
+img{-webkit-user-drag:none;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.dl{animation:none!important;opacity:1!important}}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+
+<style>
+/* slow drive: two copies of the map zoom toward the horizon, cross-fading so the loop never jumps */
+.drive{position:absolute;left:0;top:0;width:1366px;height:920px;overflow:hidden}
+.dl{position:absolute;inset:0;transform-origin:63% 29%;animation:drive 18s linear infinite;will-change:transform,opacity}
+.dl.b{animation-delay:-9s}
+.paused .dl{animation-play-state:paused}
+@keyframes drive{0%{transform:scale(1);opacity:0}14%{opacity:1}86%{opacity:1}100%{transform:scale(1.16);opacity:0}}
+.scr{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+.scr.on{opacity:1;visibility:visible;transition:opacity .28s ease}
+.hit{position:absolute;border:0;padding:0;margin:0;background:transparent;cursor:pointer;border-radius:14px}
+#fade{position:absolute;left:0;top:751px;width:1366px;height:165px;overflow:hidden;transition:opacity .28s;pointer-events:none}
+</style>
+
+<!-- shared 3D map for home + phone -->
+<div id="bg3d" class="drive">
+  <div class="dl a"><img class="abs" src="assets/map3d.webp" width="1366" height="920" alt=""></div>
+  <div class="dl b"><img class="abs" src="assets/map3d.webp" width="1366" height="920" alt=""></div>
+</div>
+
+<!-- HOME -->
+<section class="scr on" id="home">
+  <img class="abs" id="hw" src="assets/home-widgets.webp" style="left:66px;top:0" width="541" height="866" alt="">
+  <img class="abs" src="assets/cursor.webp" style="left:732px;top:605px" width="212" height="141" alt="">
+  <img class="abs" src="assets/status.webp" style="left:66px;top:32px" width="1261" height="52" alt="">
+  <button class="hit" data-go="maps" style="left:404px;top:230px;width:108px;height:110px" aria-label="Maps app"></button>
+  <button class="hit" data-go="music" style="left:480px;top:516px;width:56px;height:56px" aria-label="Expand Spotify"></button>
+  <button class="hit" data-act="play" style="left:164px;top:740px;width:60px;height:60px" aria-label="Play or pause"></button>
+</section>
+
+<!-- PHONE: contacts / keypad / recents -->
+<section class="scr" id="phone">
+  <img class="abs" id="pp" src="assets/calls-panel.webp" style="left:66px;top:0" width="541" height="887" alt="">
+  <div id="phead">
+    <img class="abs" src="assets/phone-icon.webp" style="left:111px;top:189px" width="36" height="36" alt="">
+    <img class="abs" src="assets/phone-title.webp" style="left:159px;top:195px;width:86.5px;height:20.5px" alt="">
+  </div>
+  <div id="dial" class="abs" style="left:166px;pointer-events:none;top:254px;width:330px;height:38px;font-size:24px;line-height:38px;letter-spacing:2px"></div>
+  <img class="abs" src="assets/eta-box.webp" style="left:899px;top:745px" width="467" height="96" alt="">
+  <img class="abs" src="assets/eta-text.webp" style="left:1101px;top:781px" width="156" height="26" alt="">
+  <img class="abs" src="assets/status.webp" style="left:66px;top:32px" width="1261" height="52" alt="">
+  <div id="p-contacts">
+    <button class="hit" data-go="recents" style="left:66px;top:0;width:485px;height:86px" aria-label="Missed call"></button>
+    <button class="hit" data-go="recents" style="left:144px;top:716px;width:92px;height:96px" aria-label="Recents"></button>
+    <button class="hit" data-go="keypad" style="left:262px;top:716px;width:88px;height:96px" aria-label="Keypad"></button>
+  </div>
+  <div id="p-sub">
+    <button class="hit" data-go="calls" style="left:96px;top:308px;width:120px;height:44px" aria-label="Back"></button>
+  </div>
+  <div id="p-keys"></div>
+  <button class="hit" data-go="home" style="left:484px;top:180px;width:50px;height:50px" aria-label="Close"></button>
+</section>
+
+<!-- MUSIC -->
+<section class="scr" id="music">
+  <img class="abs" id="mu" src="assets/music.webp" width="1366" height="1024" alt="">
+  <button class="hit" data-act="back" style="left:76px;top:212px;width:52px;height:52px" aria-label="Back"></button>
+  <button class="hit" data-act="play" style="left:256px;top:740px;width:80px;height:80px" aria-label="Play or pause"></button>
+</section>
+
+<!-- MAP: search -->
+<section class="scr" id="maps">
+  <img class="abs" src="assets/maps-search.webp" width="1366" height="1024" alt="">
+  <button class="hit" data-go="dest" style="left:220px;top:232px;width:198px;height:48px;border-radius:0" aria-label="School"></button>
+</section>
+
+<!-- MAP: destination details -->
+<section class="scr" id="dest">
+  <img class="abs" src="assets/maps-dest.webp" width="1366" height="1024" alt="">
+  <img class="abs" id="confirmed" src="assets/maps-confirm.webp" width="1366" height="1024" alt="" style="opacity:0">
+  <button class="hit" data-go="maps" style="left:10px;top:318px;width:48px;height:48px" aria-label="Back"></button>
+  <button class="hit" data-act="confirm" style="left:96px;top:694px;width:488px;height:48px;border-radius:0" aria-label="Confirm destination"></button>
+</section>
+
+<!-- MAP: navigating -->
+<section class="scr" id="nav">
+  <div class="drive" id="bgnav">
+    <div class="dl a"><img class="abs" src="assets/map3d-nav.webp" width="1366" height="920" alt=""><img class="abs" src="assets/route.webp" style="left:472px;top:423px" width="390" height="239" alt=""><span class="abs" style="left:425px;top:432px;font-size:24px;font-weight:300">20min.</span></div>
+    <div class="dl b"><img class="abs" src="assets/map3d-nav.webp" width="1366" height="920" alt=""><img class="abs" src="assets/route.webp" style="left:472px;top:423px" width="390" height="239" alt=""><span class="abs" style="left:425px;top:432px;font-size:24px;font-weight:300">20min.</span></div>
+  </div>
+  <img class="abs" src="assets/cursor.webp" style="left:683px;top:603px" width="212" height="141" alt="">
+  <img class="abs" src="assets/map-search-bar.webp" style="left:0;top:141px" width="629" height="166" alt="">
+  <img class="abs" src="assets/directions.webp" style="left:803px;top:163px" width="563" height="151" alt="">
+  <img class="abs" src="assets/speed.webp" style="left:1170px;top:628px" width="196" height="164" alt="">
+  <img class="abs" src="assets/nav-eta.webp" style="left:925px;top:733px" width="441" height="187" alt="">
+  <img class="abs" src="assets/status-maps.webp" style="left:66px;top:32px" width="1261" height="50" alt="">
+  <button class="hit" data-act="endnav" style="left:985px;top:803px;width:56px;height:56px;border-radius:50%" aria-label="End navigation"></button>
+</section>
+
+<!-- top fade of the bottom bar, only over live map screens -->
+<div id="fade"><img class="abs" id="fadeimg" src="assets/bar-apps.webp" width="1366" height="273" alt=""></div>
+
+<style>
+#bar{position:absolute;left:0;top:916px;width:1366px;height:108px;overflow:hidden}
+#bar>img{top:-165px;left:0}
+.slot{position:absolute;top:0;height:108px;mix-blend-mode:screen;background:#0b6e69;opacity:0;transition:opacity .2s}
+.slot.on{opacity:1}
+.slot.blink{opacity:1;transition:none}
+.ac{position:absolute;top:0;width:334px;height:108px;background:linear-gradient(90deg,#012e2e,#2d7272 50.48%,#012e2e);box-shadow:inset 0 -6px 0 #ffffff80;overflow:hidden}
+.ac i{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+.ac .heat{background:linear-gradient(90deg,rgba(1,46,46,0) 10%,rgba(190,24,18,.92))}
+.ac .cool{background:linear-gradient(90deg,rgba(37,1,254,.95),rgba(1,46,46,0) 90%)}
+.ac i.show{opacity:1;transition:opacity .12s}
+.ac .row{position:absolute;left:0;top:15px;width:334px;height:46px;display:flex;align-items:center;justify-content:center;gap:40px}
+.ac .t{display:flex;align-items:center;justify-content:center;gap:5px;width:92px}
+.ac .n{font-weight:500;font-size:36.4px;letter-spacing:.7px;line-height:1;display:inline-block;transition:transform .15s}
+.ac .n.pop{transform:scale(1.12)}
+.ac .n sup{font-weight:400;color:#ffffff99;font-size:.62em;vertical-align:.5em;margin-left:1px}
+.ac .bars{position:absolute;left:0;top:61px;width:334px;display:flex;justify-content:center;gap:17px;align-items:flex-start}
+.ac .bars b{width:96px;height:5px;margin-top:5px}
+.ac .bars span{font-size:20px;letter-spacing:.4px;line-height:24px}
+</style>
+<div id="bar">
+  <img class="abs" id="barimg" src="assets/bar-apps.webp" width="1366" height="273" alt="">
+  <div class="slot" data-slot="music" style="left:334px;width:104px"></div>
+  <div class="slot" data-slot="maps" style="left:438px;width:98px"></div>
+  <div class="slot" data-slot="call" style="left:536px;width:98px"></div>
+  <div class="slot" data-slot="apps" style="left:634px;width:98px"></div>
+  <div class="slot" data-slot="fan" style="left:732px;width:98px"></div>
+  <div class="slot" data-slot="car" style="left:830px;width:98px"></div>
+  <div class="slot" data-slot="gear" style="left:928px;width:104px"></div>
+  <div class="ac" id="acL" style="left:0"></div>
+  <div class="ac" id="acR" style="left:1032px"></div>
+  <button class="hit" data-nav="music" style="left:334px;top:0;width:104px;height:108px;border-radius:0" aria-label="Music"></button>
+  <button class="hit" data-nav="maps" style="left:438px;top:0;width:98px;height:108px;border-radius:0" aria-label="Maps"></button>
+  <button class="hit" data-nav="call" style="left:536px;top:0;width:98px;height:108px;border-radius:0" aria-label="Phone"></button>
+  <button class="hit" data-nav="apps" style="left:634px;top:0;width:98px;height:108px;border-radius:0" aria-label="Home"></button>
+  <button class="hit" data-nav="fan" style="left:732px;top:0;width:98px;height:108px;border-radius:0" aria-label="Cabin control"></button>
+  <button class="hit" data-nav="car" style="left:830px;top:0;width:98px;height:108px;border-radius:0" aria-label="Driver cluster"></button>
+  <button class="hit" data-nav="gear" style="left:928px;top:0;width:104px;height:108px;border-radius:0" aria-label="Settings"></button>
+</div>
+
+<!-- DRIVER CLUSTER: idle screen -->
+<style>
+#cluster{position:absolute;inset:0;background:#000;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s}
+#cluster.on{opacity:1;visibility:visible;transition:opacity .9s ease}
+#cluster img{position:absolute;left:0;top:235px;width:1366px;height:554px}
+#cluster .hint{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:20px;font-weight:300;color:#ffffff73;letter-spacing:.3px;animation:hint 3s ease-in-out infinite}
+@keyframes hint{50%{opacity:.35}}
+</style>
+<section id="cluster">
+  <img src="assets/cluster-idle.webp" alt="">
+  <div class="hint">Tap anywhere to explore</div>
+</section>
+
+<style>
+.rip{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:radial-gradient(circle,#ffffff55,#ffffff00 70%);pointer-events:none;animation:rip .45s ease-out forwards}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.kp{position:absolute;width:64px;height:64px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer}
+.kp:active{background:rgba(1,60,60,.22)}
+</style>
+
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const stage=$('#stage');
+const fit=()=>{const k=Math.min(innerWidth/1366,innerHeight/1024);stage.style.transform=`scale(${k})`};
+addEventListener('resize',fit);fit();
+
+/* climate panels */
+const acHTML=`<i class="heat"></i><i class="cool"></i>
+<div class="row"><svg width="29" height="29" viewBox="0 0 29 29"><path d="M5 14.5h19" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+<div class="t"><span class="n"><span class="v">67</span><sup>°</sup></span><img src="assets/fan.webp" width="29" height="29" alt=""></div>
+<svg width="29" height="29" viewBox="0 0 29 29"><path d="M5 14.5h19M14.5 5v19" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+<div class="bars"><b style="background:linear-gradient(90deg,#0051ff,#4f81eb)"></b><span>ON</span><b style="background:linear-gradient(90deg,red,#993000)"></b></div>
+<button class="hit" data-ac="-1" style="left:0;top:0;width:104px;height:108px;border-radius:0" aria-label="Cooler"></button>
+<button class="hit" data-ac="1" style="left:230px;top:0;width:104px;height:108px;border-radius:0" aria-label="Warmer"></button>`;
+const temps={acL:67,acR:67};
+for(const id of ['acL','acR']) $('#'+id).innerHTML=acHTML;
+const setTemp=(id,t)=>{temps[id]=t;$('#'+id+' .v').textContent=t};
+
+/* keypad */
+const keys=['1','2','3','4','5','6','7','8','9','*','0','#'];
+$('#p-keys').innerHTML=keys.map((k,i)=>`<button class="kp" data-key="${k}" style="left:${194+(i%3)*80}px;top:${415+Math.floor(i/3)*80}px" aria-label="${k}"></button>`).join('')
+ +`<button class="kp" data-key="call" style="left:274px;top:735px" aria-label="Call"></button><button class="kp" data-key="del" style="left:354px;top:735px" aria-label="Delete"></button>`;
+
+/* state */
+let cur='home', prev='home', phone='calls', playing=false, navOn=false, clusterOn=false;
+const screenOf=s=>['calls','keypad','recents'].includes(s)?'phone':s;
+const live3d=s=>['home','phone','nav'].includes(screenOf(s));
+const slotFor={music:'music',maps:'maps',dest:'maps',nav:'maps',calls:'call',keypad:'call',recents:'call'};
+
+function go(s){
+  if(s==='calls'||s==='keypad'||s==='recents'){phone=s;showPhone()}
+  const el=screenOf(s);
+  if(screenOf(cur)!==el){prev=cur}
+  cur=s;
+  $$('.scr').forEach(x=>x.classList.toggle('on',x.id===el));
+  const usesApps=el==='home'||el==='phone';
+  $('#barimg').src=$('#fadeimg').src=usesApps?'assets/bar-apps.webp':'assets/bar-home.webp';
+  $('#fade').style.opacity=live3d(s)?1:0;
+  $('#bg3d').classList.toggle('paused',!(el==='home'||el==='phone'));
+  $('#bg3d').style.visibility=(el==='home'||el==='phone')?'visible':'hidden';
+  $('#bgnav').classList.toggle('paused',el!=='nav');
+  if(clusterOn)setCluster(false);
+  markSlot(slotFor[s]);
+}
+function showPhone(){
+  $('#pp').src=`assets/${phone==='calls'?'calls':phone}-panel.webp`;
+  $('#phead').style.display=phone==='calls'?'none':'';
+  $('#p-contacts').style.display=phone==='calls'?'':'none';
+  $('#p-sub').style.display=phone==='calls'?'none':'';
+  $('#p-keys').style.display=phone==='keypad'?'':'none';
+  $('#dial').style.display=phone==='keypad'?'':'none';
+}
+function markSlot(n){$$('.slot').forEach(x=>x.classList.toggle('on',x.dataset.slot===n))}
+function blink(n){const el=$(`.slot[data-slot="${n}"]`);el.classList.add('blink');setTimeout(()=>{el.classList.remove('blink')},180)}
+function setCluster(on){
+  clusterOn=on;$('#cluster').classList.toggle('on',on);
+  $('#bg3d').classList.toggle('paused',on||!(screenOf(cur)==='home'||screenOf(cur)==='phone'));
+}
+function setPlay(p){playing=p;$('#hw').src=p?'assets/home-widgets-pause.webp':'assets/home-widgets.webp';$('#mu').src=p?'assets/music-pause.webp':'assets/music.webp'}
+
+const flashT={};
+function ac(id,d){
+  const t=Math.max(60,Math.min(85,temps[id]+d));setTemp(id,t);
+  const el=$('#'+id), lay=el.querySelector(d>0?'.heat':'.cool'), other=el.querySelector(d>0?'.cool':'.heat');
+  other.classList.remove('show');lay.classList.add('show');
+  const n=el.querySelector('.n');n.classList.add('pop');setTimeout(()=>n.classList.remove('pop'),150);
+  clearTimeout(flashT[id]);flashT[id]=setTimeout(()=>lay.classList.remove('show'),650);
+}
+
+let dialed='';
+function key(k){
+  if(k==='del')dialed=dialed.slice(0,-1);
+  else if(k==='call'){if(dialed){$('#dial').textContent='Calling '+dialed+'…';setTimeout(()=>{dialed='';$('#dial').textContent=''},1600)}return}
+  else if(dialed.length<14)dialed+=k;
+  $('#dial').textContent=dialed;
+}
+
+/* taps */
+stage.addEventListener('click',e=>{
+  const r=stage.getBoundingClientRect(),k=r.width/1366;
+  const rp=document.createElement('div');rp.className='rip';rp.style.left=(e.clientX-r.left)/k+'px';rp.style.top=(e.clientY-r.top)/k+'px';
+  stage.appendChild(rp);setTimeout(()=>rp.remove(),460);
+  const b=e.target.closest('button,#cluster');if(!b)return;
+  if(b.id==='cluster'){setCluster(false);poke();return}
+  const d=b.dataset;
+  if(d.ac){ac(b.closest('.ac').id,+d.ac);return}
+  if(d.key){key(d.key);return}
+  if(d.go){go(d.go);return}
+  if(d.nav){
+    const n=d.nav;blink(n);
+    if(n==='music')go('music');
+    else if(n==='maps')go(navOn?'nav':'maps');
+    else if(n==='call')go('calls');
+    else if(n==='apps')go('home');
+    return;
+  }
+  if(d.act==='play')setPlay(!playing);
+  if(d.act==='back')go(prev==='music'?'home':prev);
+  if(d.act==='confirm'){const c=$('#confirmed');c.style.opacity=1;setTimeout(()=>{navOn=true;go('nav');setTimeout(()=>{c.style.opacity=0},300)},260)}
+  if(d.act==='endnav'){navOn=false;go('maps')}
+});
+
+/* full screen on first tap (ignored where not allowed) */
+stage.addEventListener('click',()=>{const el=document.documentElement;const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f&&!document.fullscreenElement){try{const p=f.call(el);p&&p.catch&&p.catch(()=>{})}catch(_){}}},{once:true});
+
+/* idle reset for the next visitor */
+let idle,idle2;
+const reset=()=>{navOn=false;setPlay(false);dialed='';$('#dial').textContent='';phone='calls';showPhone();setTemp('acL',67);setTemp('acR',67);prev='home';go('home')};
+const poke=()=>{clearTimeout(idle);clearTimeout(idle2);if(clusterOn)return;idle=setTimeout(()=>{reset();idle2=setTimeout(()=>setCluster(true),4000)},45000)};
+['pointerdown','keydown'].forEach(t=>addEventListener(t,poke));poke();
+
+showPhone();go('home');
+}
+</script>
+</body>
+</html>
