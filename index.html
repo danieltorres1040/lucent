@@ -17,8 +17,8 @@
    LAYOUT: one fixed stage, layers positioned in Figma's coordinates. */
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
-#fit{position:fixed;inset:0;display:grid;place-items:center}
-#stage{position:relative;width:1366px;height:1024px;overflow:hidden;background:#01120f;transform-origin:center;font-family:Alexandria,system-ui,sans-serif;color:#fff}
+#fit{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1366px;height:1024px;overflow:hidden;background:#01120f;transform-origin:0 0;font-family:Alexandria,system-ui,sans-serif;color:#fff}
 .abs{position:absolute;display:block}
 img{-webkit-user-drag:none;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.dl{animation:none!important;opacity:1!important}}
@@ -46,6 +46,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 #wdots b.on{width:8px;height:40px;border-radius:4px;background:#d9d9d9}
 .pg{position:absolute;pointer-events:none}
 .pg .tr{position:absolute;background:rgba(255,255,255,.25);border-radius:3px}
+.pg .fl{position:absolute;background:#fff;border-radius:3px;width:0;transition:width .25s linear}
 .pg .dt{position:absolute;border-radius:50%;background:#fff;transition:left .25s linear}
 .pg .tm{position:absolute;font-size:12.94px;line-height:22px;color:#fff;font-weight:400}
 #fade{position:absolute;left:0;top:751px;width:1366px;height:165px;overflow:hidden;transition:opacity .28s;pointer-events:none}
@@ -64,7 +65,7 @@ img{-webkit-user-drag:none;pointer-events:none}
       <i class="snap" style="top:0"></i><i class="snap" style="top:361px"></i><i class="snap" style="top:722px"></i>
       <img class="abs" id="hw" src="assets/home-widgets.webp" style="left:66px;top:0" width="541" height="866" alt="">
       <img class="abs" src="assets/widget-phone.webp" style="left:66px;top:866px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))" width="481" height="311" alt="">
-      <div class="pg" id="pgH" style="left:0;top:0"><i class="tr" style="left:109px;top:698px;width:417px;height:4px"></i><i class="dt" style="left:97px;top:688px;width:20px;height:20px"></i><span class="tm" style="left:97px;top:715px">0:00</span></div>
+      <div class="pg" id="pgH" style="left:0;top:0"><i class="tr" style="left:109px;top:698px;width:417px;height:4px"></i><i class="fl" style="left:109px;top:698px;height:4px"></i><i class="dt" style="left:97px;top:690px;width:20px;height:20px"></i><span class="tm" style="left:97px;top:715px">0:00</span></div>
       <button class="hit" data-go="maps" style="left:404px;top:230px;width:108px;height:110px" aria-label="Maps app"></button>
       <button class="hit" data-go="music" style="left:480px;top:516px;width:56px;height:56px" aria-label="Expand Spotify"></button>
       <button class="hit" data-act="play" style="left:164px;top:740px;width:60px;height:60px" aria-label="Play or pause"></button>
@@ -101,7 +102,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 <!-- MUSIC -->
 <section class="scr" id="music">
   <img class="abs" id="mu" src="assets/music.webp" width="1366" height="1024" alt="">
-  <div class="pg" id="pgM" style="left:0;top:0"><i class="tr" style="left:111px;top:692px;width:385.4px;height:3.7px"></i><i class="dt" style="left:100px;top:682.8px;width:18.5px;height:18.5px"></i><span class="tm" style="left:100px;top:705.9px">0:00</span></div>
+  <div class="pg" id="pgM" style="left:0;top:0"><i class="tr" style="left:111px;top:692px;width:385.4px;height:3.7px"></i><i class="fl" style="left:111px;top:692px;height:3.7px"></i><i class="dt" style="left:100px;top:684.6px;width:18.5px;height:18.5px"></i><span class="tm" style="left:100px;top:705.9px">0:00</span></div>
   <button class="hit" data-act="back" style="left:76px;top:212px;width:52px;height:52px" aria-label="Back"></button>
   <button class="hit" data-act="play" style="left:256px;top:740px;width:80px;height:80px" aria-label="Play or pause"></button>
 </section>
@@ -186,6 +187,11 @@ img{-webkit-user-drag:none;pointer-events:none}
 #csvg text{font-family:Alexandria,system-ui,sans-serif;fill:#fff}
 #cluster .hint{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:20px;font-weight:300;color:#ffffff73;letter-spacing:.3px;animation:hint 3s ease-in-out infinite}
 @keyframes hint{50%{opacity:.35}}
+#vimeo{position:absolute;left:0;top:0;width:1366px;height:1024px;border:0;background:#000;opacity:0;transition:opacity .6s;pointer-events:none}
+#cluster.vid #vimeo{opacity:1}
+.tapcatch{position:absolute;inset:0}
+#cluster .hint{text-shadow:0 1px 6px rgba(0,0,0,.8)}
+
 .cdl{transform-origin:748px 290px;animation:drive 14s linear infinite}
 .cdl.b{animation-delay:-7s}
 #cblink{animation:blink 1s steps(1,end) infinite;filter:drop-shadow(0 0 2px rgba(255,255,255,.5))}
@@ -307,6 +313,8 @@ img{-webkit-user-drag:none;pointer-events:none}
 <path d="M735.34 449.95L754.37 474.04C755.08 474.95 754.26 476.24 753.14 475.98L734.67 471.75C734.5 471.71 734.32 471.71 734.14 471.74L714.73 476C713.6 476.25 712.79 474.93 713.53 474.04L733.45 449.93C733.94 449.33 734.86 449.34 735.34 449.95Z" fill="#f4f4f4" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.8))"/>
 </g>
 </svg>
+<iframe id="vimeo" title="Lucent interface demo" allow="autoplay; fullscreen; picture-in-picture" frameborder="0"></iframe>
+<div class="tapcatch"></div>
 <div class="hint">Tap anywhere to explore</div>
 </section>
 
@@ -323,8 +331,15 @@ img{-webkit-user-drag:none;pointer-events:none}
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const stage=$('#stage');
-const fit=()=>{const k=Math.min(innerWidth/1366,innerHeight/1024);stage.style.transform=`scale(${k})`};
-addEventListener('resize',fit);fit();
+const fitBox=$('#fit');
+const fit=()=>{const vv=window.visualViewport;
+  const w=Math.min(innerWidth,document.documentElement.clientWidth||innerWidth,vv?vv.width:1e9);
+  const h=Math.min(innerHeight,document.documentElement.clientHeight||innerHeight,vv?vv.height:1e9);
+  fitBox.style.width=w+'px';fitBox.style.height=h+'px';
+  const k=Math.min(w/1366,h/1024);stage.style.transform=`translate(${(w-1366*k)/2}px,${(h-1024*k)/2}px) scale(${k})`};
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
+window.visualViewport&&visualViewport.addEventListener('resize',fit);
+addEventListener('pageshow',fit);fit();setTimeout(fit,500);setTimeout(fit,1500);
 
 /* climate panels */
 const acHTML=`<i class="heat"></i><i class="cool"></i>
@@ -374,8 +389,22 @@ function showPhone(){
 }
 function markSlot(n){$$('.slot').forEach(x=>x.classList.toggle('on',x.dataset.slot===n))}
 function blink(n){const el=$(`.slot[data-slot="${n}"]`);el.classList.add('blink');setTimeout(()=>{el.classList.remove('blink')},180)}
+/* idle video from Vimeo; the animated cluster shows until the video is actually playing */
+const VIMEO='https://player.vimeo.com/video/1254102660?autoplay=1&muted=1&loop=1&autopause=0&title=0&byline=0&portrait=0&controls=0&playsinline=1&transparent=0&dnt=1';
+const vfr=$('#vimeo');let hasVid=false,vTimer;
+const vsend=(m,v)=>{try{vfr.contentWindow.postMessage(JSON.stringify(v===undefined?{method:m}:{method:m,value:v}),'https://player.vimeo.com')}catch(_){}};
+addEventListener('message',e=>{
+  if(e.origin!=='https://player.vimeo.com')return;
+  let d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(_){return}}
+  if(!d)return;
+  if(d.event==='ready'){vsend('addEventListener','play');vsend('addEventListener','playProgress');vsend('play')}
+  if((d.event==='play'||d.event==='playProgress')&&clusterOn&&!hasVid){hasVid=true;$('#cluster').classList.add('vid')}
+});
+const vStart=()=>{hasVid=false;$('#cluster').classList.remove('vid');vfr.src=VIMEO};
+const vStop=()=>{hasVid=false;$('#cluster').classList.remove('vid');vfr.removeAttribute('src');vfr.src='about:blank'};
 function setCluster(on){
   clusterOn=on;$('#cluster').classList.toggle('on',on);
+  if(on)vStart();else vStop();
   $('#bg3d').classList.toggle('paused',on||!(screenOf(cur)==='home'||screenOf(cur)==='phone'));
   if(on&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}
 }
@@ -388,7 +417,7 @@ const prep=(gid,glid,c,wrap)=>[...document.getElementById(gid).children].map(p=>
 let segsS,segsR,raf=0,last=0,spd=60,tgt=60,rpm=3000,nextT=0;
 const hS=$('#hS'),hR=$('#hR'),tS=$('#tS'),tR=$('#tR');
 function tick(now){
-  if(!clusterOn){raf=0;return}
+  if(!clusterOn||hasVid){raf=0;return}
   if(!segsS){segsS=prep('segS','glS',CS,true);segsR=prep('segR','glR',CR,false)}
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(now>nextT){tgt=25+Math.random()*35;nextT=now+3500+Math.random()*3000}
@@ -407,9 +436,9 @@ function setPlay(p){playing=p;$('#hw').src=p?'assets/home-widgets-pause.webp':'a
 
 /* song progress */
 const SONG=216;let el=0;
-const PG=[[$('#pgH'),97,506],[$('#pgM'),100,486.7]];
+const PG=[[$('#pgH'),97,506,20,109],[$('#pgM'),100,486.7,18.5,111]];
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-const drawPg=()=>{for(const[g,a,b]of PG){g.querySelector('.dt').style.left=(a+(b-a)*el/SONG)+'px';g.querySelector('.tm').textContent=fmt(el)}};
+const drawPg=()=>{for(const[g,a,b,d,t0]of PG){const x=a+(b-a)*el/SONG;g.querySelector('.dt').style.left=x+'px';g.querySelector('.fl').style.width=Math.max(0,x+d/2-t0)+'px';g.querySelector('.tm').textContent=fmt(el)}};
 setInterval(()=>{if(playing){el=(el+.25)%SONG;drawPg()}},250);
 const flashT={};
 function ac(id,d){
