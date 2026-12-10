@@ -390,7 +390,7 @@ function showPhone(){
 function markSlot(n){$$('.slot').forEach(x=>x.classList.toggle('on',x.dataset.slot===n))}
 function blink(n){const el=$(`.slot[data-slot="${n}"]`);el.classList.add('blink');setTimeout(()=>{el.classList.remove('blink')},180)}
 /* idle video from Vimeo; the animated cluster shows until the video is actually playing */
-const VIMEO='https://player.vimeo.com/video/1254102660?autoplay=1&muted=1&loop=1&autopause=0&title=0&byline=0&portrait=0&controls=0&playsinline=1&transparent=0&dnt=1';
+const VIMEO='https://player.vimeo.com/video/1254392067?autoplay=1&muted=1&loop=1&autopause=0&title=0&byline=0&portrait=0&controls=0&playsinline=1&transparent=0&dnt=1';
 const vfr=$('#vimeo');let hasVid=false,vTimer;
 const vsend=(m,v)=>{try{vfr.contentWindow.postMessage(JSON.stringify(v===undefined?{method:m}:{method:m,value:v}),'https://player.vimeo.com')}catch(_){}};
 addEventListener('message',e=>{
