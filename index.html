@@ -392,23 +392,27 @@ function markSlot(n){$$('.slot').forEach(x=>x.classList.toggle('on',x.dataset.sl
 function blink(n){const el=$(`.slot[data-slot="${n}"]`);el.classList.add('blink');setTimeout(()=>{el.classList.remove('blink')},180)}
 /* idle video from Vimeo; the animated cluster shows until the video is actually playing */
 const vfr=$('#vimeo');let hasVid=false,player=null,vTry=0,vRetry;
-const showVid=()=>{if(clusterOn&&!hasVid){hasVid=true;$('#cluster').classList.add('vid')}};
+const DBG=/debug/.test(location.search);let dbgEl=null;
+const dbg=m=>{if(!DBG)return;if(!dbgEl){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:8px;top:8px;z-index:99;max-width:60vw;font:13px/1.4 monospace;color:#0f0;background:rgba(0,0,0,.8);padding:8px;border-radius:6px;pointer-events:none;white-space:pre-wrap';document.body.appendChild(dbgEl)}
+  const t=new Date().toLocaleTimeString();dbgEl.textContent=(t+'  '+m+'\n'+dbgEl.textContent).split('\n').slice(0,14).join('\n')};
+dbg('page loaded; Vimeo SDK '+(window.Vimeo?'loaded':'NOT loaded')+'; low-power/autoplay unknown');
+const showVid=()=>{if(clusterOn&&!hasVid){hasVid=true;$('#cluster').classList.add('vid');dbg('video is playing -> showing it')}};
 const hideVid=()=>{hasVid=false;$('#cluster').classList.remove('vid')};
 function initPlayer(){
   if(player||!window.Vimeo)return;
-  try{player=new Vimeo.Player(vfr);
+  try{player=new Vimeo.Player(vfr);dbg('player created');player.ready().then(()=>dbg('player ready')).catch(e=>dbg('player NOT ready: '+(e&&e.name)+' '+(e&&e.message)));player.on('error',e=>dbg('player error: '+(e&&e.name)+' '+(e&&e.message)));
     player.setVolume(0).catch(()=>{});
     player.getTextTracks().then(t=>{const en=t.find(x=>/^en/.test(x.language))||t[0];if(en)player.enableTextTrack(en.language,en.kind).catch(()=>{})}).catch(()=>{});
     player.on('playing',showVid);player.on('timeupdate',d=>{if(d&&d.seconds>0)showVid()});
   }catch(_){player=null}
 }
 function vPlay(){
-  initPlayer();if(!player||!clusterOn)return;
+  initPlayer();if(!player){dbg('no player (SDK missing?)');return}if(!clusterOn)return;
   player.setVolume(0).catch(()=>{});
-  player.play().catch(()=>{});
+  dbg('asking video to play (try '+(vTry+1)+')');player.play().then(()=>dbg('play() accepted')).catch(e=>dbg('play() refused: '+(e&&e.name)+' '+(e&&e.message)));
   clearTimeout(vRetry);if(++vTry<6)vRetry=setTimeout(()=>{if(clusterOn&&!hasVid)vPlay()},2500);
 }
-const vStart=()=>{hideVid();vTry=0;initPlayer();if(player){player.setCurrentTime(0).catch(()=>{});vPlay()}};
+const vStart=()=>{hideVid();vTry=0;initPlayer();dbg('idle started');if(player)player.setCurrentTime(0).catch(()=>{});vPlay()};
 const vStop=()=>{clearTimeout(vRetry);hideVid();if(player)player.pause().catch(()=>{})};
 addEventListener('load',initPlayer);
 function setCluster(on){
