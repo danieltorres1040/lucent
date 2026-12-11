@@ -187,8 +187,8 @@ img{-webkit-user-drag:none;pointer-events:none}
 #csvg text{font-family:Alexandria,system-ui,sans-serif;fill:#fff}
 #cluster .hint{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:20px;font-weight:300;color:#ffffff73;letter-spacing:.3px;animation:hint 3s ease-in-out infinite}
 @keyframes hint{50%{opacity:.35}}
-#vimeo{position:absolute;left:0;top:0;width:1366px;height:1024px;border:0;background:#000;opacity:0;transition:opacity .6s;pointer-events:none}
-#cluster.vid #vimeo{opacity:1}
+#ivid{position:absolute;left:0;top:0;width:1366px;height:1024px;object-fit:contain;background:#000;opacity:0;transition:opacity .6s;pointer-events:none}
+#cluster.vid #ivid{opacity:1}
 .tapcatch{position:absolute;inset:0}
 #cluster .hint{text-shadow:0 1px 6px rgba(0,0,0,.8)}
 
@@ -313,7 +313,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 <path d="M735.34 449.95L754.37 474.04C755.08 474.95 754.26 476.24 753.14 475.98L734.67 471.75C734.5 471.71 734.32 471.71 734.14 471.74L714.73 476C713.6 476.25 712.79 474.93 713.53 474.04L733.45 449.93C733.94 449.33 734.86 449.34 735.34 449.95Z" fill="#f4f4f4" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.8))"/>
 </g>
 </svg>
-<iframe id="vimeo" title="Lucent interface demo" allow="autoplay; fullscreen; picture-in-picture" frameborder="0" src="https://player.vimeo.com/video/1254635573?autoplay=0&muted=1&loop=1&autopause=0&title=0&byline=0&portrait=0&controls=0&playsinline=1&transparent=0&dnt=1&texttrack=en"></iframe>
+<video id="ivid" src="assets/idle.mp4" muted loop playsinline webkit-playsinline preload="auto" disableremoteplayback></video>
 <div class="tapcatch"></div>
 <div class="hint">Tap anywhere to explore</div>
 </section>
@@ -327,7 +327,6 @@ img{-webkit-user-drag:none;pointer-events:none}
 
 </div></div>
 
-<script src="https://player.vimeo.com/api/player.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -390,31 +389,27 @@ function showPhone(){
 }
 function markSlot(n){$$('.slot').forEach(x=>x.classList.toggle('on',x.dataset.slot===n))}
 function blink(n){const el=$(`.slot[data-slot="${n}"]`);el.classList.add('blink');setTimeout(()=>{el.classList.remove('blink')},180)}
-/* idle video from Vimeo; the animated cluster shows until the video is actually playing */
-const vfr=$('#vimeo');let hasVid=false,player=null,vTry=0,vRetry;
+/* idle video (assets/idle.mp4); the animated cluster shows until the video is actually playing */
+const iv=$('#ivid');let hasVid=false,vTry=0,vRetry,primed=false;
 const DBG=/debug/.test(location.search);let dbgEl=null;
 const dbg=m=>{if(!DBG)return;if(!dbgEl){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:8px;top:8px;z-index:99;max-width:60vw;font:13px/1.4 monospace;color:#0f0;background:rgba(0,0,0,.8);padding:8px;border-radius:6px;pointer-events:none;white-space:pre-wrap';document.body.appendChild(dbgEl)}
-  const t=new Date().toLocaleTimeString();dbgEl.textContent=(t+'  '+m+'\n'+dbgEl.textContent).split('\n').slice(0,14).join('\n')};
-dbg('page loaded; Vimeo SDK '+(window.Vimeo?'loaded':'NOT loaded')+'; low-power/autoplay unknown');
-const showVid=()=>{if(clusterOn&&!hasVid){hasVid=true;$('#cluster').classList.add('vid');dbg('video is playing -> showing it')}};
+  dbgEl.textContent=(new Date().toLocaleTimeString()+'  '+m+'\n'+dbgEl.textContent).split('\n').slice(0,14).join('\n')};
+iv.muted=true;iv.defaultMuted=true;
+iv.addEventListener('loadeddata',()=>dbg('video loaded'));
+iv.addEventListener('error',()=>dbg('video file error '+(iv.error&&iv.error.code)));
+const showVid=()=>{if(clusterOn&&!hasVid){hasVid=true;$('#cluster').classList.add('vid');dbg('video playing -> showing it')}};
 const hideVid=()=>{hasVid=false;$('#cluster').classList.remove('vid')};
-function initPlayer(){
-  if(player||!window.Vimeo)return;
-  try{player=new Vimeo.Player(vfr);dbg('player created');player.ready().then(()=>dbg('player ready')).catch(e=>dbg('player NOT ready: '+(e&&e.name)+' '+(e&&e.message)));player.on('error',e=>dbg('player error: '+(e&&e.name)+' '+(e&&e.message)));
-    player.setVolume(0).catch(()=>{});
-    player.getTextTracks().then(t=>{const en=t.find(x=>/^en/.test(x.language))||t[0];if(en)player.enableTextTrack(en.language,en.kind).catch(()=>{})}).catch(()=>{});
-    player.on('playing',showVid);player.on('timeupdate',d=>{if(d&&d.seconds>0)showVid()});
-  }catch(_){player=null}
-}
+iv.addEventListener('playing',showVid);iv.addEventListener('timeupdate',()=>{if(clusterOn&&iv.currentTime>0&&!iv.paused)showVid()});
+/* iPad rule: a video started once from a real tap may later start on its own, even in Low Power Mode */
+const prime=()=>{if(primed||clusterOn)return;primed=true;iv.muted=true;const p=iv.play();if(p&&p.then)p.then(()=>{if(!clusterOn)iv.pause();dbg('video unlocked by tap')}).catch(e=>{primed=false;dbg('unlock refused: '+e.name)})};
+addEventListener('pointerdown',prime,{passive:true});
 function vPlay(){
-  initPlayer();if(!player){dbg('no player (SDK missing?)');return}if(!clusterOn)return;
-  player.setVolume(0).catch(()=>{});
-  dbg('asking video to play (try '+(vTry+1)+')');player.play().then(()=>dbg('play() accepted')).catch(e=>dbg('play() refused: '+(e&&e.name)+' '+(e&&e.message)));
+  if(!clusterOn)return;iv.muted=true;
+  dbg('play try '+(vTry+1));const p=iv.play();if(p&&p.catch)p.catch(e=>dbg('play refused: '+e.name));
   clearTimeout(vRetry);if(++vTry<6)vRetry=setTimeout(()=>{if(clusterOn&&!hasVid)vPlay()},2500);
 }
-const vStart=()=>{hideVid();vTry=0;initPlayer();dbg('idle started');if(player)player.setCurrentTime(0).catch(()=>{});vPlay()};
-const vStop=()=>{clearTimeout(vRetry);hideVid();if(player)player.pause().catch(()=>{})};
-addEventListener('load',initPlayer);
+const vStart=()=>{hideVid();vTry=0;dbg('idle started');try{iv.currentTime=0}catch(_){};vPlay()};
+const vStop=()=>{clearTimeout(vRetry);hideVid();iv.pause()};
 function setCluster(on){
   clusterOn=on;$('#cluster').classList.toggle('on',on);
   if(on)vStart();else vStop();
