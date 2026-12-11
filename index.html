@@ -313,7 +313,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 <path d="M735.34 449.95L754.37 474.04C755.08 474.95 754.26 476.24 753.14 475.98L734.67 471.75C734.5 471.71 734.32 471.71 734.14 471.74L714.73 476C713.6 476.25 712.79 474.93 713.53 474.04L733.45 449.93C733.94 449.33 734.86 449.34 735.34 449.95Z" fill="#f4f4f4" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.8))"/>
 </g>
 </svg>
-<iframe id="vimeo" title="Lucent interface demo" allow="autoplay; fullscreen; picture-in-picture" frameborder="0" src="https://player.vimeo.com/video/1254392067?autoplay=0&muted=1&loop=1&autopause=0&title=0&byline=0&portrait=0&controls=0&playsinline=1&transparent=0&dnt=1"></iframe>
+<iframe id="vimeo" title="Lucent interface demo" allow="autoplay; fullscreen; picture-in-picture" frameborder="0" src="https://player.vimeo.com/video/1254635573?autoplay=0&muted=1&loop=1&autopause=0&title=0&byline=0&portrait=0&controls=0&playsinline=1&transparent=0&dnt=1&texttrack=en"></iframe>
 <div class="tapcatch"></div>
 <div class="hint">Tap anywhere to explore</div>
 </section>
@@ -398,6 +398,7 @@ function initPlayer(){
   if(player||!window.Vimeo)return;
   try{player=new Vimeo.Player(vfr);
     player.setVolume(0).catch(()=>{});
+    player.getTextTracks().then(t=>{const en=t.find(x=>/^en/.test(x.language))||t[0];if(en)player.enableTextTrack(en.language,en.kind).catch(()=>{})}).catch(()=>{});
     player.on('playing',showVid);player.on('timeupdate',d=>{if(d&&d.seconds>0)showVid()});
   }catch(_){player=null}
 }
